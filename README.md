@@ -1,5 +1,3 @@
-# Arquivos de Simulação, Análise e Fabricação do Objeto Simulador
-
 Este diretório reúne os códigos, scripts e arquivos de projeto desenvolvidos no âmbito da pesquisa sobre caracterização de materiais equivalentes aos tecidos biológicos e desenvolvimento do objeto simulador para radiodiagnóstico.
 
 O conteúdo está organizado em três etapas principais:
