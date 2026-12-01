@@ -1,0 +1,70 @@
+#main.mac — simulação da atenuação e dose para um bloco de agua
+#/gate/geometry/setMaterialDatabase  	data/GateMaterials_FFR2025.db 
+
+# Inicializa a geometria padrão
+
+/gate/geometry/setMaterialDatabase  	data/GateMaterials.db 
+/gate/world/geometry/setXLength 300 cm
+/gate/world/geometry/setYLength 300 cm
+/gate/world/geometry/setZLength 300 cm
+/gate/world/setMaterial 	Vacuum
+
+# Define o cubo de material alvo
+/gate/world/daughters/name 		cilindro
+/gate/world/daughters/insert 		cylinder
+/gate/cilindro/geometry/setRmin 	0. mm
+/gate/cilindro/geometry/setRmax 	15. mm
+/gate/cilindro/geometry/setHeight 	10.6 mm
+/gate/cilindro/placement/setTranslation 0. 0. 5.3 mm
+/gate/cilindro/setMaterial 		Water
+/gate/cilindro/vis/setColor 		blue
+/gate/cilindro/vis/forceWireframe
+
+# Define um detector após o bloco para medir os fótons transmitidos
+/gate/world/daughters/name 			detector1
+/gate/world/daughters/insert 			box
+/gate/detector1/geometry/setXLength 		50.4 mm
+/gate/detector1/geometry/setYLength 		50.4 mm
+/gate/detector1/geometry/setZLength 		0.1 mm
+/gate/detector1/placement/setTranslation 	0. 0. -0.05 mm
+/gate/detector1/setMaterial 			Selenium
+/gate/detector1/vis/setColor 			yellow
+/gate/detector1/vis/forceWireframe
+
+# Physics list
+/gate/physics/addPhysicsList emlivermore
+
+# Adiciona um ator para contar interações
+/gate/actor/addActor FluenceActor 	raioX
+/gate/actor/raioX/attachTo          	detector1
+/gate/actor/raioX/stepHitType       	pre
+# pixel de 70 um x 70um  720*0.07mm = 50.4 mm é dimensao do detector
+/gate/actor/raioX/setResolution     	720 720 1
+/gate/actor/raioX/enableScatter     	true
+/gate/actor/raioX/enableUncertainty 	false
+/gate/actor/raioX/responseDetectorFilename 	data/responseDetector.txt
+/gate/actor/raioX/save 			output/fluence_image.mhd
+/gate/actor/raioX/saveEveryNSeconds 	300
+
+# Save particles stats
+/gate/actor/addActor  SimulationStatisticActor 	stat
+/gate/actor/stat/save 				output/statsMC.txt
+/gate/actor/stat/saveEveryNSeconds 		300
+
+# Inicializar e iniciar a simulação  
+/gate/run/initialize  
+
+
+#/control/execute  mac/visu2.mac
+
+/control/execute mac/fonte.mac
+
+
+/gate/random/setEngineName MersenneTwister
+/gate/random/setEngineSeed 123456
+
+/gate/application/setTotalNumberOfPrimaries 	1E8
+/gate/application/start
+exit
+
+
